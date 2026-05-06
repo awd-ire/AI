@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Resume Builder</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .container {
+      width: 600px;
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 12px;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    input, textarea, select, button {
+      width: 100%;
+      margin-top: 10px;
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+    }
+
+    textarea {
+      height: 150px;
+      resize: none;
+    }
+
+    button {
+      background: #3b82f6;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+
+    .output {
+      white-space: pre-wrap;
+      background: #0f172a;
+      padding: 15px;
+      border-radius: 8px;
+      min-height: 120px;
+    }
+
+    a {
+      display: none;
+      margin-top: 15px;
+      color: #22c55e;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>AI Resume Builder</h2>
+
+  <form id="form">
+    <input type="file" name="file" required>
+
+    <textarea name="jd" placeholder="Paste Job Description..." required></textarea>
+
+    <select name="mode">
+      <option value="resume">Resume (1 page)</option>
+      <option value="cv">CV (multi-page)</option>
+    </select>
+
+    <button type="submit">Generate</button>
+  </form>
+
+  <div id="output" class="output"></div>
+
+  <a id="downloadLink" target="_blank">⬇ Download Optimized Resume</a>
+
+</div>
+
+<script>
+document.getElementById("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const output = document.getElementById("output");
+  const downloadLink = document.getElementById("downloadLink");
+
+  output.textContent = "Processing... ⏳";
+  downloadLink.style.display = "none";
+
+  const formData = new FormData(e.target);
+
+  try {
+    const res = await fetch("http://127.0.0.1:8000/process", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      output.textContent = "❌ " + data.error;
+      return;
+    }
+
+    // Show optimized resume
+    output.textContent = data.data.optimized_resume;
+
+    // Show download link
+    downloadLink.href = data.data.download_url;
+    downloadLink.style.display = "block";
+    downloadLink.textContent = "⬇ Download Optimized Resume";
+
+  } catch (err) {
+    output.textContent = "❌ Server error. Check backend.";
+  }
+});
+</script>
+
+</body>
+</html>
